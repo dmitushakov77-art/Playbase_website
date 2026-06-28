@@ -54,8 +54,17 @@ docker compose up -d --build
 ```bash
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
-cp .env.example .env            # для локали можно DATABASE_URL=sqlite+aiosqlite:///./dev.sqlite
 uvicorn app.main:app --reload
+```
+
+### Быстрое превью на SQLite (без Postgres и ключа карты)
+
+```bash
+# PowerShell:  $env:DATABASE_URL="sqlite+aiosqlite:///./dev.sqlite"
+export DATABASE_URL="sqlite+aiosqlite:///./dev.sqlite"
+python seed_demo.py                 # 6 демо-кортов
+uvicorn app.main:app --port 8000
+# открыть http://localhost:8000  (каталог: http://localhost:8000/courts)
 ```
 
 ## Переменные окружения
