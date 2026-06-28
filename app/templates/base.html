@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page_title %}{{ page_title }} — PlayBase{% else %}PlayBase — теннисные и падел-корты Москвы{% endif %}</title>
+  <meta name="description" content="{% block meta_description %}Найди теннисный или падел-корт в Москве за 30 секунд: фильтры по виду спорта, округу, метро и бюджету, карта, прямые контакты для брони.{% endblock %}">
+  <link rel="canonical" href="{{ site_base_url }}{{ request.url.path }}">
+  <meta property="og:title" content="{% if page_title %}{{ page_title }} — PlayBase{% else %}PlayBase — корты Москвы{% endif %}">
+  <meta property="og:description" content="Теннис и падел в Москве — найди и забронируй корт.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎾</text></svg>">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: {
+        colors: { brand: '#16A34A', 'brand-dark': '#15803D', ink: '#111827' },
+        fontFamily: { sans: ['Inter', 'system-ui', 'Arial', 'sans-serif'] },
+      } }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/site.css">
+  {% block head_extra %}{% endblock %}
+</head>
+<body class="font-sans text-ink bg-white antialiased flex flex-col min-h-screen">
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-gray-100">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+      <a href="/" class="text-xl font-extrabold tracking-tight">🎾 Play<span class="text-brand">Base</span></a>
+      <nav class="flex items-center gap-1 sm:gap-4 text-sm font-semibold">
+        <a href="/courts" class="px-3 py-2 rounded-lg hover:bg-gray-100">Каталог</a>
+        <a href="/about" class="px-3 py-2 rounded-lg hover:bg-gray-100 hidden sm:block">О нас</a>
+        <a href="{{ bot_url }}" target="_blank" rel="noopener"
+           class="px-4 py-2 rounded-lg bg-ink text-white hover:bg-black">🤖 Открыть бот</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="bg-ink text-gray-300 mt-16">
+    <div class="max-w-6xl mx-auto px-4 py-12 grid gap-8 sm:grid-cols-3">
+      <div>
+        <div class="text-white text-lg font-extrabold">🎾 PlayBase</div>
+        <p class="mt-2 text-sm text-gray-400">Теннисные и падел-корты Москвы. Найди и забронируй за 30 секунд.</p>
+      </div>
+      <div>
+        <div class="text-white font-semibold mb-3">Навигация</div>
+        <ul class="space-y-2 text-sm">
+          <li><a href="/courts" class="hover:text-white">Каталог кортов</a></li>
+          <li><a href="/about" class="hover:text-white">О нас</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="text-white font-semibold mb-3">Контакты</div>
+        <ul class="space-y-2 text-sm">
+          <li><a href="{{ bot_url }}" target="_blank" rel="noopener" class="hover:text-white">Telegram-бот</a></li>
+          <li><a href="{{ concierge_url }}" target="_blank" rel="noopener" class="hover:text-white">🎩 Консьерж</a></li>
+          {% if instagram_url %}<li><a href="{{ instagram_url }}" target="_blank" rel="noopener" class="hover:text-white">Instagram</a></li>{% endif %}
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-white/10">
+      <div class="max-w-6xl mx-auto px-4 py-4 text-xs text-gray-500">© PlayBase, {{ now_year }}</div>
+    </div>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

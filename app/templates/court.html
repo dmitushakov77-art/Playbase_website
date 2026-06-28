@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block meta_description %}{{ court.name }}{% if court.metro %} — м. {{ court.metro }}{% endif %}{% if court.address %}, {{ court.address }}{% endif %}. Цены, покрытие, контакты и бронь.{% endblock %}
+
+{% block head_extra %}
+  {% if yandex_maps_api_key and court.lat is not none and court.lon is not none %}
+  <script src="https://api-maps.yandex.ru/2.1/?apikey={{ yandex_maps_api_key }}&lang=ru_RU"></script>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-8">
+  <a href="/courts" class="text-sm text-gray-500 hover:text-ink">← Назад к списку</a>
+
+  <div class="mt-4 rounded-2xl bg-ink text-white p-8 relative overflow-hidden">
+    <div class="absolute inset-0 opacity-25" style="background-image:radial-gradient(circle at 25% 20%, #16A34A 0, transparent 50%);"></div>
+    <div class="relative">
+      <div class="text-4xl">{{ SPORT_EMOJI.get(court.sport, '🎾') }}</div>
+      <h1 class="mt-3 text-3xl sm:text-4xl font-extrabold">{{ court.name }}</h1>
+      <div class="mt-3 flex flex-wrap gap-2 text-sm">
+        <span class="bg-white/15 rounded-full px-3 py-1">{{ SPORT_LABEL.get(court.sport, court.sport) }}</span>
+        {% if court.indoor %}<span class="bg-white/15 rounded-full px-3 py-1">{{ INDOOR_LABEL.get(court.indoor, court.indoor) }}</span>{% endif %}
+        {% if court.surface %}<span class="bg-white/15 rounded-full px-3 py-1">{{ SURFACE_LABEL.get(court.surface, court.surface) }}</span>{% endif %}
+        {% if court.schedule_api_id %}<span class="bg-brand rounded-full px-3 py-1">🟢 Онлайн-расписание</span>{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-8 grid gap-8 sm:grid-cols-3">
+    <div class="sm:col-span-2 space-y-3 text-gray-700">
+      {% set p = price_text(court) %}
+      {% if p %}<div><span class="text-gray-400">Цена:</span> <b class="text-ink">{{ p }}</b></div>{% endif %}
+      {% if court.metro %}<div><span class="text-gray-400">Метро:</span> 🚇 {{ court.metro }}{% if court.district %} ({{ DISTRICT_LABEL.get(court.district, court.district) }}){% endif %}</div>{% endif %}
+      {% if court.address %}<div><span class="text-gray-400">Адрес:</span> 📍 {{ court.address }}</div>{% endif %}
+      {% if court.hours %}<div><span class="text-gray-400">Часы:</span> ⏰ {{ court.hours }}</div>{% endif %}
+      {% if court.parking is not none %}<div><span class="text-gray-400">Парковка:</span> {{ '🅿️ есть' if court.parking else 'нет' }}</div>{% endif %}
+      {% if court.phone %}<div><span class="text-gray-400">Телефон:</span> 📞 {{ court.phone }}</div>{% endif %}
+    </div>
+    <div class="space-y-3">
+      {% if court.phone %}<a href="tel:{{ court.phone }}" class="block text-center px-4 py-3 rounded-xl bg-gray-100 hover:bg-gray-200 font-semibold">📞 Позвонить</a>{% endif %}
+      {% if court.website %}<a href="{{ court.website }}" target="_blank" rel="noopener" class="block text-center px-4 py-3 rounded-xl bg-brand text-white hover:bg-brand-dark font-semibold">🌐 Забронировать</a>{% endif %}
+      <a href="{{ concierge_url }}" target="_blank" rel="noopener" class="block text-center px-4 py-3 rounded-xl bg-ink text-white hover:bg-black font-semibold">🎩 Консьерж</a>
+    </div>
+  </div>
+
+  {% if court.lat is not none and court.lon is not none %}
+  <div class="mt-8">
+    {% if yandex_maps_api_key %}
+    <div id="court-map" class="w-full h-80 rounded-2xl overflow-hidden border border-gray-100"
+         data-lat="{{ court.lat }}" data-lon="{{ court.lon }}" data-name="{{ court.name }}"></div>
+    {% else %}
+    <a href="https://yandex.ru/maps/?pt={{ court.lon }},{{ court.lat }}&z=16&l=map" target="_blank" rel="noopener"
+       class="block text-center px-4 py-3 rounded-xl border border-gray-200 font-semibold hover:bg-gray-50">🗺 Открыть на Яндекс.Картах</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if yandex_maps_api_key and court.lat is not none and court.lon is not none %}
+<script>
+  ymaps.ready(function () {
+    var el = document.getElementById('court-map');
+    var lat = parseFloat(el.dataset.lat), lon = parseFloat(el.dataset.lon);
+    var map = new ymaps.Map('court-map', { center: [lat, lon], zoom: 16, controls: ['zoomControl'] });
+    map.geoObjects.add(new ymaps.Placemark([lat, lon], { balloonContent: el.dataset.name }, { preset: 'islands#greenSportIcon' }));
+  });
+</script>
+{% endif %}
+{% endblock %}

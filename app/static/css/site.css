@@ -1,0 +1,19 @@
+/* Поверх Tailwind CDN — то, что не покрыть утилитами в разметке. */
+
+.filter-input {
+  width: 100%;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.95rem;
+  color: #111827;
+}
+.filter-input:focus {
+  outline: none;
+  border-color: #16a34a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+}
+
+/* Балун Яндекс.Карт — компактнее. */
+.ymaps-2-1-79-balloon__content { font-family: Inter, system-ui, sans-serif; }

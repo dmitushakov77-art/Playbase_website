@@ -1,0 +1,17 @@
+# Сайт — отдельный сервис, читает ТУ ЖЕ PostgreSQL, что и бот.
+# Вариант А (рекомендуется в проде): подключить к существующей БД бота —
+#   укажи DATABASE_URL в .env на хост Postgres бота, подними только web.
+# Вариант Б (локальная разработка): см. README — можно поднять свой Postgres
+#   рядом или подключиться к контейнеру postgres из docker-сети бота.
+services:
+  web:
+    build: .
+    env_file: .env
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    # Если БД бота в другой docker-сети — подключи её здесь:
+    # networks: [playbase_default]
+# networks:
+#   playbase_default:
+#     external: true

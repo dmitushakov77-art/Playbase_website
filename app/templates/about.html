@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block meta_description %}О проекте PlayBase — как мы помогаем находить теннисные и падел-корты в Москве.{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-16">
+  <h1 class="text-4xl font-extrabold">О PlayBase</h1>
+  <div class="mt-8 space-y-6 text-lg text-gray-700 leading-relaxed">
+    <p>
+      <b>PlayBase</b> — это сервис, который помогает за 30 секунд найти свободный теннисный или
+      падел-корт в Москве. Мы собираем корты со всего города в одном месте: фильтры по виду спорта,
+      округу, метро и бюджету, карта и прямые контакты для брони.
+    </p>
+    <p>
+      Мы начинали с простого Telegram-бота, а теперь добавляем подключение онлайн-расписаний кортов —
+      чтобы видеть реально свободные слоты и бронировать в пару кликов.
+    </p>
+    <p>
+      Не нашёл подходящий вариант? Наш <b>консьерж</b> обзвонит корты и подберёт слот под твой запрос.
+    </p>
+  </div>
+  <div class="mt-10 flex flex-wrap gap-4">
+    <a href="/courts" class="px-6 py-3 rounded-xl bg-brand text-white font-semibold hover:bg-brand-dark">🔍 Найти корт</a>
+    <a href="{{ bot_url }}" target="_blank" rel="noopener" class="px-6 py-3 rounded-xl bg-ink text-white font-semibold hover:bg-black">🤖 Открыть бот</a>
+  </div>
+</div>
+{% endblock %}

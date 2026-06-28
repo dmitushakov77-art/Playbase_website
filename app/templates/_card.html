@@ -1,0 +1,27 @@
+{# Карточка корта для каталога. Используется при SSR; JS строит такую же при «Показать ещё». #}
+<article class="court-card group rounded-2xl border border-gray-100 overflow-hidden hover:shadow-lg transition flex flex-col"
+         data-id="{{ court.id }}"
+         {% if court.lat is not none and court.lon is not none %}data-lat="{{ court.lat }}" data-lon="{{ court.lon }}"{% endif %}>
+  <a href="/courts/{{ court.id }}" class="block h-32 relative bg-ink text-white">
+    <div class="absolute inset-0 opacity-30"
+         style="background-image:radial-gradient(circle at 30% 30%, #16A34A 0, transparent 55%);"></div>
+    <div class="absolute top-3 left-3 text-3xl">{{ SPORT_EMOJI.get(court.sport, '🎾') }}</div>
+    {% if court.indoor %}<div class="absolute top-3 right-3 text-xs bg-white/15 rounded-full px-2 py-1">{{ INDOOR_LABEL.get(court.indoor, court.indoor) }}</div>{% endif %}
+    <div class="absolute bottom-3 left-3 right-3 font-bold text-lg leading-tight line-clamp-2">{{ court.name }}</div>
+  </a>
+  <div class="p-4 flex flex-col gap-2 flex-1">
+    {% if court.metro %}<div class="text-sm text-gray-700">🚇 {{ court.metro }}</div>{% endif %}
+    {% if court.address %}<div class="text-sm text-gray-500 line-clamp-1">📍 {{ court.address }}</div>{% endif %}
+    <div class="flex flex-wrap gap-x-3 gap-y-1 text-sm text-gray-600">
+      {% set p = price_text(court) %}
+      {% if p %}<span class="font-semibold text-ink">💰 {{ p }}</span>{% endif %}
+      {% if court.surface %}<span>🏟 {{ SURFACE_LABEL.get(court.surface, court.surface) }}</span>{% endif %}
+    </div>
+    <div class="mt-auto pt-3 flex flex-wrap gap-2">
+      {% if court.phone %}<a href="tel:{{ court.phone }}" class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-sm font-medium">📞 Позвонить</a>{% endif %}
+      {% if court.website %}<a href="{{ court.website }}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-brand text-white hover:bg-brand-dark text-sm font-medium">🌐 Забронировать</a>{% endif %}
+      {% if court.lat is not none and court.lon is not none %}<button type="button" class="js-show-on-map px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-sm font-medium">📍 На карте</button>{% endif %}
+    </div>
+  </div>
+</article>
+

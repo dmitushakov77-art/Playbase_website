@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block meta_description %}Каталог теннисных и падел-кортов Москвы: фильтры по виду спорта, округу, метро и бюджету, карта с пинами, прямые контакты.{% endblock %}
+
+{% block head_extra %}
+  {% if yandex_maps_api_key %}
+  <script src="https://api-maps.yandex.ru/2.1/?apikey={{ yandex_maps_api_key }}&lang=ru_RU"></script>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-8">
+  <div class="flex items-end justify-between flex-wrap gap-3">
+    <div>
+      <h1 class="text-3xl font-extrabold">Каталог кортов</h1>
+      <p class="text-gray-500 mt-1">Найдено <span id="results-count">{{ total }}</span></p>
+    </div>
+    <div class="inline-flex rounded-xl bg-gray-100 p-1 text-sm font-semibold">
+      <button id="view-list" class="px-4 py-2 rounded-lg bg-white shadow-sm">Список</button>
+      <button id="view-map" class="px-4 py-2 rounded-lg">Карта</button>
+    </div>
+  </div>
+
+  <!-- Фильтры (GET → параметры попадают в URL, §4.2) -->
+  <form method="get" action="/courts" id="filters"
+        class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-6 bg-gray-50 border border-gray-100 rounded-2xl p-4">
+    <select name="sport" class="filter-input">
+      <option value="">Все виды</option>
+      <option value="tennis" {{ 'selected' if f.sport == 'tennis' }}>🎾 Теннис</option>
+      <option value="padel" {{ 'selected' if f.sport == 'padel' }}>🏓 Падел</option>
+    </select>
+    <select name="district" class="filter-input">
+      <option value="">Любой округ</option>
+      {% for code, label in districts.items() %}
+      <option value="{{ code }}" {{ 'selected' if f.district == code }}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <input name="metro" list="metros" value="{{ f.metro or '' }}" placeholder="Метро"
+           class="filter-input" autocomplete="off">
+    <datalist id="metros">{% for m in metros %}<option value="{{ m }}">{% endfor %}</datalist>
+    <select name="indoor" class="filter-input">
+      <option value="">Крытый/открытый</option>
+      <option value="indoor" {{ 'selected' if f.indoor == 'indoor' }}>Крытый</option>
+      <option value="outdoor" {{ 'selected' if f.indoor == 'outdoor' }}>Открытый</option>
+    </select>
+    <input type="number" name="price_max" min="0" step="500" value="{{ f.price_max or '' }}"
+           placeholder="Цена до, ₽/час" class="filter-input">
+    <div class="flex gap-2">
+      <button type="submit" class="flex-1 px-4 py-2 rounded-lg bg-brand text-white font-semibold hover:bg-brand-dark">Применить</button>
+      <a href="/courts" class="px-4 py-2 rounded-lg bg-white border border-gray-200 font-semibold hover:bg-gray-100">Сброс</a>
+    </div>
+  </form>
+
+  <!-- Список -->
+  <div id="list-view">
+    {% if courts %}
+    <div id="cards" class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {% for court in courts %}{% include "_card.html" %}{% endfor %}
+    </div>
+    {% if has_more %}
+    <div class="mt-8 text-center">
+      <button id="load-more" class="px-6 py-3 rounded-xl border border-gray-200 font-semibold hover:bg-gray-50"
+              data-offset="{{ page_size }}" data-limit="{{ page_size }}">
+        Показать ещё {{ page_size }}
+      </button>
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="mt-12 text-center text-gray-500">
+      <div class="text-5xl">😔</div>
+      <p class="mt-4">По этим параметрам кортов нет. Сбрось фильтры или позови консьержа.</p>
+      <div class="mt-6 flex justify-center gap-3">
+        <a href="/courts" class="px-5 py-2.5 rounded-xl bg-gray-100 font-semibold hover:bg-gray-200">Сбросить фильтры</a>
+        <a href="{{ concierge_url }}" target="_blank" rel="noopener" class="px-5 py-2.5 rounded-xl bg-ink text-white font-semibold hover:bg-black">🎩 Консьерж</a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Карта -->
+  <div id="map-view" class="hidden mt-8">
+    {% if yandex_maps_api_key %}
+    <div id="map" class="w-full h-[70vh] rounded-2xl overflow-hidden border border-gray-100"></div>
+    {% else %}
+    <div class="h-[40vh] rounded-2xl border border-dashed border-gray-300 flex items-center justify-center text-center text-gray-500 p-6">
+      Карта появится после подключения ключа Яндекс.Карт (<code>YANDEX_MAPS_API_KEY</code> в .env).
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.PLAYBASE = {
+    hasYandex: {{ 'true' if yandex_maps_api_key else 'false' }},
+    query: {{ request.url.query | tojson }}
+  };
+</script>
+<script src="/static/js/catalog.js" defer></script>
+{% endblock %}
